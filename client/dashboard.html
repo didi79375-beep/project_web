@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Dashboard — InsureEase</title>
+    <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+
+<body>
+    <nav class="navbar">
+        <div class="navbar-brand">🛡️ InsureEase</div>
+        <div class="navbar-nav">
+            <span id="userGreeting" style="color:var(--text-secondary);font-size:0.875rem;"></span>
+            <a href="../quote.html" class="btn btn-primary btn-sm">+ New Quote</a>
+            <button onclick="logout()" class="btn btn-sm"
+                style="background:rgba(239,68,68,0.2);color:#ff5f5f;border:1px solid rgba(239,68,68,0.3);">Logout</button>
+        </div>
+    </nav>
+
+    <div class="dashboard-layout">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-brand">Client Portal</div>
+            <div class="sidebar-menu">
+                <button class="sidebar-item active" onclick="switchTab('overview',this)"><span class="icon">📊</span>
+                    Overview</button>
+                <button class="sidebar-item" onclick="switchTab('quotes',this)"><span class="icon">📋</span> My
+                    Quotes</button>
+                <div class="sidebar-item" onclick="switchTab('policies', this)">
+                    <span class="icon">🛡️</span> My Policies
+                </div>
+                <hr class="sidebar-divider">
+                <button class="sidebar-item" onclick="switchTab('payment',this)"><span class="icon">💳</span> Pay
+                    Now</button>
+                <button class="sidebar-item" onclick="window.location.href='../quote.html'"><span class="icon">➕</span>
+                    New Quote</button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+
+            <!-- OVERVIEW TAB -->
+            <div id="tab-overview" class="tab-panel active">
+                <div class="page-header">
+                    <div>
+                        <h2>Welcome back 👋</h2>
+                        <p id="welcomeMsg" class="text-muted"></p>
+                    </div>
+                </div>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon blue">📋</div>
+                        <div class="stat-info">
+                            <h3 id="statQuotes">—</h3>
+                            <p>Total Quotes</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon green">🛡️</div>
+                        <div class="stat-info">
+                            <h3 id="statActive">—</h3>
+                            <p>Active Policies</p>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon purple">💳</div>
+                        <div class="stat-info">
+                            <h3 id="statPaid">—</h3>
+                            <p>Payments Complete</p>
+                        </div>
+                    </div>
+                </div>
+                <a href="../quote.html" class="btn btn-primary btn-lg" style="margin-top:8px;">⚡ Get a New Quote</a>
+            </div>
+
+            <!-- QUOTES TAB -->
+            <div id="tab-quotes" class="tab-panel">
+                <div class="page-header">
+                    <div>
+                        <h2>My Quotes</h2>
+                        <p class="text-muted">All insurance quote requests</p>
+                    </div>
+                </div>
+                <div id="alert-quotes" class="alert"></div>
+                <div class="card">
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Offer</th>
+                                    <th>Vehicle</th>
+                                    <th>Coverage</th>
+                                    <th>Premium (DZD)</th>
+                                    <th>Status</th>
+                                    <th>Date</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="quotesTable">
+                                <tr>
+                                    <td colspan="8" style="text-align:center;color:var(--text-muted);padding:32px;">
+                                        Loading...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- POLICIES TAB -->
+            <div id="tab-policies" class="tab-panel">
+                <div class="page-header">
+                    <div>
+                        <h2>My Insurance Policies</h2>
+                        <p class="text-muted">Manage your active and pending policies</p>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Policy Ref</th>
+                                    <th>Plan</th>
+                                    <th>Vehicle</th>
+                                    <th>Period</th>
+                                    <th>Premium</th>
+                                    <th>Status</th>
+                                    <th>Payment</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="policiesTable">
+                                <tr>
+                                    <td colspan="8" style="text-align:center;color:var(--text-muted);padding:32px;">
+                                        Loading...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+
+
+            <!-- PAYMENT TAB -->
+            <div id="tab-payment" class="tab-panel">
+                <div class="page-header">
+                    <div>
+                        <h2>Make a Payment</h2>
+                        <p class="text-muted">Pay for your insurance policy</p>
+                    </div>
+                </div>
+                <div id="alert-payment" class="alert"></div>
+                <div class="card" style="max-width:520px; overflow: hidden;">
+                    <div class="card-header">💳 Secure Payment Portal</div>
+
+                    <!-- Progress Bar -->
+                    <div class="payment-steps"
+                        style="display:flex; padding: 20px; background: rgba(0,0,0,0.1); border-bottom: 1px solid var(--border-color);">
+                        <div class="step-item active" id="step-1-label"
+                            style="flex:1; text-align:center; font-size:0.8rem; opacity:0.5; transition: 0.3s;">1.
+                            Policy</div>
+                        <div class="step-item" id="step-2-label"
+                            style="flex:1; text-align:center; font-size:0.8rem; opacity:0.5; transition: 0.3s;">2.
+                            Method</div>
+                        <div class="step-item" id="step-3-label"
+                            style="flex:1; text-align:center; font-size:0.8rem; opacity:0.5; transition: 0.3s;">3.
+                            Confirm</div>
+                    </div>
+
+                    <form id="paymentForm" style="padding: 20px;">
+                        <!-- STEP 1: SELECT POLICY -->
+                        <div id="payment-step-1" class="wizard-step">
+                            <div class="form-group">
+                                <label class="form-label">Select Policy to Pay</label>
+                                <select id="pay_policy_id" class="form-control" required
+                                    onchange="updatePaymentSummary()">
+                                    <option value="">Select policy...</option>
+                                </select>
+                            </div>
+                            <div style="margin-top:20px; text-align:right;">
+                                <button type="button" class="btn btn-primary" onclick="nextStep(2)">Continue to Payment
+                                    →</button>
+                            </div>
+                        </div>
+
+                        <!-- STEP 2: PAYMENT METHOD -->
+                        <div id="payment-step-2" class="wizard-step" style="display:none">
+                            <div class="form-group">
+                                <label class="form-label">Payment Method</label>
+                                <select id="payment_method" class="form-control" onchange="toggleCardFields()" required>
+                                    <option value="">Select method...</option>
+                                    <option value="credit_card">💳 Credit Card</option>
+                                    <option value="debit_card">💳 Debit Card</option>
+                                    <option value="bank_transfer">🏦 Bank Transfer</option>
+                                    <option value="paypal">🅿️ PayPal</option>
+                                </select>
+                            </div>
+                            <div id="cardFields" style="display:none">
+                                <div class="form-group">
+                                    <label class="form-label">Card Holder Name</label>
+                                    <input type="text" id="card_holder" class="form-control" placeholder="AHMED BENALI">
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Card Number</label>
+                                    <input type="text" id="card_number" class="form-control"
+                                        placeholder="1234 5678 9012 3456" maxlength="19" oninput="formatCard(this)">
+                                </div>
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label class="form-label">Expiry (Month/Year)</label>
+                                        <input type="month" id="card_expiry" class="form-control" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">CVV</label>
+                                        <input type="password" id="card_cvv" class="form-control" placeholder="•••"
+                                            maxlength="4">
+                                    </div>
+                                </div>
+                            </div>
+                            <div style="display:flex; justify-content:space-between; margin-top:20px;">
+                                <button type="button" class="btn btn-secondary" onclick="nextStep(1)">← Back</button>
+                                <button type="button" class="btn btn-primary" onclick="nextStep(3)">Review & Pay
+                                    →</button>
+                            </div>
+                        </div>
+
+                        <!-- STEP 3: CONFIRMATION -->
+                        <div id="payment-step-3" class="wizard-step" style="display:none">
+                            <div class="box"
+                                style="padding: 15px; background: rgba(255,255,255,0.03); border-radius: 8px;">
+                                <h4 style="margin-top:0">Order Summary</h4>
+                                <div style="display:flex; justify-content:space-between; margin: 8px 0;">
+                                    <span>Policy:</span> <span id="summary-policy" style="font-weight:600;">—</span>
+                                </div>
+                                <div style="display:flex; justify-content:space-between; margin: 8px 0;">
+                                    <span>Method:</span> <span id="summary-method"
+                                        style="font-weight:600; text-transform:capitalize;">—</span>
+                                </div>
+                                <div style="display:flex; justify-content:space-between; margin: 8px 0;">
+                                    <span>Amount:</span> <span id="summary-amount"
+                                        style="font-weight:600; color:var(--primary);">—</span>
+                                </div>
+                                <hr style="border:0; border-top:1px solid var(--border-color); margin: 12px 0;">
+                                <div id="verification-warning"
+                                    style="display:none; margin-top:15px; padding:12px; background:rgba(245,158,11,0.15); border:1px solid var(--warning); border-radius:8px; color:var(--warning); font-size:0.9rem;">
+                                    <strong>⏳ Verification Pending:</strong> Your documents are currently being reviewed
+                                    by an administrator. You will be able to complete the payment once they are
+                                    validated.
+                                </div>
+                            </div>
+                            <div style="display:flex; justify-content:space-between; margin-top:20px;">
+                                <button type="button" class="btn btn-secondary" onclick="nextStep(2)">← Edit
+                                    Details</button>
+                                <button type="submit" class="btn btn-success btn-lg" id="payBtn"
+                                    style="padding-left:32px; padding-right:32px;">🔒 Pay Securely</button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <script>
+        let allPolicies = [];
+
+        // Auth guard
+        (async () => {
+            const res = await fetch('../backend/auth/check_session.php');
+            const data = await res.json();
+            if (!data.success || data.data.role !== 'client') { window.location.href = '../login.html'; return; }
+            document.getElementById('userGreeting').textContent = '👤 ' + data.data.name;
+            document.getElementById('welcomeMsg').textContent = 'Hello, ' + data.data.name + '! Here\'s your insurance overview.';
+            await loadAll();
+        })();
+
+        async function loadAll() {
+            try {
+                // Load sequentially to ensure allPolicies is ready for cross-referencing
+                await loadPolicies();
+                await loadQuotes();
+
+                // Check for auto-pay redirect
+                const urlParams = new URLSearchParams(window.location.search);
+                const payId = urlParams.get('pay');
+                if (payId) {
+                    setTimeout(() => goToPay(payId), 500);
+                }
+            } catch (err) {
+                console.error("Dashboard Load Error:", err);
+            }
+        }
+
+        async function loadQuotes() {
+            const res = await fetch('../backend/quote/get_quotes.php');
+            const data = await res.json();
+            if (!data.success) return;
+            const quotes = data.data.quotes;
+            document.getElementById('statQuotes').textContent = quotes.length;
+            const tbody = document.getElementById('quotesTable');
+            if (!quotes.length) {
+                tbody.innerHTML = '<tr><td colspan="8"><div class="empty-state"><div class="icon">📋</div><h3>No quotes yet</h3><p>Request your first quote to get started.</p></div></td></tr>';
+                return;
+            }
+            tbody.innerHTML = quotes.map(q => {
+                // Cross-reference with policies to ensure status accuracy
+                const hasPolicy = allPolicies.some(p => p.quote_id == q.id);
+                const currentStatus = hasPolicy ? 'subscribed' : q.status;
+
+                return `
+        <tr>
+            <td>#${q.id}</td>
+            <td>${q.offer_name}</td>
+            <td>${q.vehicle_make} ${q.vehicle_model} (${q.vehicle_year})</td>
+            <td>${q.coverage_type}</td>
+            <td><strong>${Number(q.calculated_premium).toLocaleString()}</strong></td>
+            <td>${statusBadge(currentStatus)}</td>
+            <td>${q.created_at.slice(0, 10)}</td>
+            <td>${currentStatus === 'pending' ? `<button class="btn btn-success btn-sm" onclick="createPolicy(${q.id})">Proceed to Payment</button>` : '—'}</td>
+        </tr>`;
+            }).join('');
+        }
+
+        async function loadPolicies() {
+            try {
+                const res = await fetch('../backend/payment/get_policies.php');
+                const data = await res.json();
+                if (!data.success) return;
+
+                allPolicies = data.data.policies;
+
+                // 1. Stats
+                const active = allPolicies.filter(s => s.status === 'active').length;
+                const paid = allPolicies.filter(s => s.payment_status === 'completed').length;
+                document.getElementById('statActive').textContent = active;
+                document.getElementById('statPaid').textContent = paid;
+
+                // 2. Populate Dropdown (Do this early so SELECT PAY works)
+                const sel = document.getElementById('pay_policy_id');
+                const pending = allPolicies.filter(s => s.status === 'pending_payment');
+                sel.innerHTML = '<option value="">Select policy to pay</option>';
+                if (pending.length === 0) {
+                    sel.innerHTML = '<option value="">No policies ready for payment</option>';
+                } else {
+                    pending.forEach(s => {
+                        sel.innerHTML += `<option value="${s.id}">${s.contract_ref} — ${Number(s.calculated_premium).toLocaleString()} DZD</option>`;
+                    });
+                }
+
+                // 3. Render Table
+                const tbody = document.getElementById('policiesTable');
+                if (!allPolicies.length) {
+                    tbody.innerHTML = '<tr><td colspan="8"><div class="empty-state"><div class="icon">🛡️</div><h3>No policies yet</h3></div></td></tr>';
+                } else {
+                    // Fetch documents asynchronously
+                    const docRes = await fetch('../backend/upload/get_documents.php');
+                    const docData = await docRes.json();
+                    const docs = docData.success ? docData.data.documents : [];
+                    window.currentDocs = docs;
+
+                    tbody.innerHTML = allPolicies.map(s => {
+                        const policyDocs = docs.filter(d => d.policy_id == s.id);
+                        const hasAnyDocs = policyDocs.length > 0;
+                        const isValidated = (type) => policyDocs.some(d => d.doc_type === type && d.validation_status === 'validated');
+                        const hasRequiredDocs = isValidated('id_card') && isValidated('driver_license') && isValidated('vehicle_registration') && isValidated('vehicle_photo');
+
+                        let actionBtn = '';
+                        let statusInfo = '';
+
+                        if (s.status === 'pending_payment') {
+                            const btnClass = hasRequiredDocs ? 'btn-primary' : 'btn-secondary';
+                            const btnStyle = hasRequiredDocs ? '' : 'opacity:0.7;';
+                            actionBtn = `<button class="btn btn-sm ${btnClass}" style="${btnStyle}" onclick="goToPay(${s.id})">💳 Pay Now</button>`;
+                        } else if (s.status === 'active') {
+                            actionBtn = `<a href="../backend/payment/download_contract.php?id=${s.id}" target="_blank" class="btn btn-sm btn-secondary">📄 Download</a>`;
+                        }
+
+                        return `
+                        <tr>
+                            <td><code>${s.contract_ref}</code></td>
+                            <td>${s.offer_name}${statusInfo}</td>
+                            <td>${s.vehicle_make} ${s.vehicle_model}</td>
+                            <td>${s.start_date} → ${s.end_date}</td>
+                            <td>${Number(s.calculated_premium).toLocaleString()} DZD</td>
+                            <td>${statusBadge(s.status)}</td>
+                            <td>${s.payment_status ? statusBadge(s.payment_status) : '<span class="badge badge-pending">Ready</span>'}</td>
+                            <td>${actionBtn}</td>
+                        </tr>`;
+                    }).join('');
+                }
+            } catch (err) {
+                console.error("loadPolicies error:", err);
+            }
+        }
+
+        async function createPolicy(quoteId) {
+            if (!confirm('Proceed to create a policy for this quote?')) return;
+            const res = await fetch('../backend/payment/create_policy.php', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ quote_id: quoteId })
+            });
+            const data = await res.json();
+            if (data.success) {
+                alert('✅ Policy created! Ref: ' + data.data.contract_ref + '\nOur team will now review your documents before payment is enabled.');
+                await loadAll();
+                switchTab('policies');
+            } else {
+                alert('❌ ' + data.message);
+            }
+        }
+
+        async function goToPay(policyId) {
+            switchTab('payment');
+            // Wait slightly for DOM and data to be ready
+            for (let i = 0; i < 10; i++) {
+                const sel = document.getElementById('pay_policy_id');
+                if (sel && sel.options.length > 1) {
+                    sel.value = policyId;
+                    if (sel.value == policyId) {
+                        updatePaymentSummary();
+                        break;
+                    }
+                }
+                await new Promise(r => setTimeout(r, 200));
+            }
+        }
+
+        // Upload document
+        const form = document.getElementById('uploadForm');
+        if (form) {
+            form.addEventListener('submit', async function (e) {
+                e.preventDefault();
+                const docType = document.getElementById('doc_type').value;
+                const file = document.getElementById('docFile').files[0];
+                const btn = document.getElementById('uploadBtn');
+
+                if (!docType || !file) { showAlert('alert-docs', 'error', 'Please select document type and file.'); return; }
+
+                const fd = new FormData();
+                fd.append('doc_type', docType);
+                fd.append('document', file);
+
+                btn.classList.add('loading'); btn.disabled = true;
+                try {
+                    const res = await fetch('../backend/upload/upload_document.php', { method: 'POST', body: fd });
+                    const data = await res.json();
+                    if (data.success) {
+                        showAlert('alert-docs', 'success', '✅ Document uploaded! Awaiting admin validation.');
+                        form.reset();
+                        loadPolicies(); // Refresh policy status too
+                    } else {
+                        showAlert('alert-docs', 'error', '❌ ' + data.message);
+                    }
+                } catch { showAlert('alert-docs', 'error', '❌ Network error.'); }
+                finally { btn.classList.remove('loading'); btn.disabled = false; }
+            });
+        }
+
+
+
+        // Payment form
+        document.getElementById('paymentForm').addEventListener('submit', async function (e) {
+            console.log("Payment form submitted");
+            e.preventDefault();
+            const policyId = document.getElementById('pay_policy_id').value;
+            const method = document.getElementById('payment_method').value;
+
+            // Re-check validation before proceeding
+            const docs = window.currentDocs || [];
+            const policyDocs = docs.filter(d => d.policy_id == policyId);
+            const isValidated = (type) => policyDocs.some(d => d.doc_type === type && d.validation_status === 'validated');
+            const isFullyValidated = isValidated('id_card') && isValidated('driver_license') && isValidated('vehicle_registration') && isValidated('vehicle_photo');
+
+            if (!isFullyValidated) {
+                alert('⏳ Documents Under Review: Your documents must be verified by an administrator before completing the payment.');
+                showAlert('alert-payment', 'warning', '⏳ Documents Under Review: Your documents must be verified by an administrator before completing the payment.');
+                return;
+            }
+
+            console.log("PolicyID:", policyId, "Method:", method);
+            if (!policyId || !method) {
+                alert('Please select policy and payment method.');
+                showAlert('alert-payment', 'error', 'Please select policy and payment method.');
+                return;
+            }
+
+            const expiryInput = document.getElementById('card_expiry').value; // YYYY-MM
+            let formattedExpiry = '';
+            if (expiryInput) {
+                const parts = expiryInput.split('-');
+                if (parts.length === 2) {
+                    formattedExpiry = `${parts[1]}/${parts[0].substring(2)}`;
+                }
+            }
+
+            const payload = {
+                policy_id: parseInt(policyId),
+                payment_method: method,
+                card_holder: document.getElementById('card_holder').value,
+                card_number: document.getElementById('card_number').value.replace(/\s/g, ''),
+                card_expiry: formattedExpiry,
+                card_cvv: document.getElementById('card_cvv').value,
+            };
+
+            const btn = document.getElementById('payBtn');
+            btn.classList.add('loading'); btn.disabled = true;
+            showAlert('alert-payment', 'info', '⏳ Processing your payment... Please do not refresh the page.');
+
+            try {
+                console.log("Sending payload:", payload);
+                const res = await fetch('../backend/payment/process_payment.php', {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
+                });
+                console.log("Response status:", res.status);
+                const text = await res.text();
+                // console.log("Response raw:", text);
+                let data;
+                try {
+                    data = JSON.parse(text);
+                } catch (e) {
+                    console.error("JSON parse error for text:", text);
+                    throw new Error("Invalid response from server. Check console for details.");
+                }
+                console.log("Payment response:", data);
+                if (data.success) {
+                    const paymentTab = document.getElementById('tab-payment');
+                    const card = paymentTab ? paymentTab.querySelector('.card') : null;
+                    if (card) {
+                        card.style.border = "2px solid var(--success)";
+                        card.innerHTML = `
+                            <div style="text-align:center;padding:48px 24px;">
+                                <div style="font-size:4.5rem;margin-bottom:20px;">✅</div>
+                                <h2 style="color:var(--success);margin-bottom:12px;font-weight:700;font-size:1.75rem;">Payment Successful!</h2>
+                                <p class="text-muted" style="margin-bottom:24px;">Transaction Ref: <code>${data.data.transaction_ref}</code></p>
+                                <p style="margin-bottom:32px;font-size:1rem;color:var(--text-secondary);">Your insurance policy is now officially active. You can download your contract below or return to the dashboard.</p>
+                                <div style="display:flex;gap:16px;justify-content:center;">
+                                    <a href="../backend/payment/download_contract.php?id=${payload.policy_id}" target="_blank" class="btn btn-primary btn-lg">📄 Download Contract</a>
+                                    <button class="btn btn-secondary btn-lg" onclick="location.reload()">Return Home</button>
+                                </div>
+                            </div>
+                        `;
+                    }
+                    loadAll();
+                } else {
+                    console.error("Payment failed:", data.message);
+                    alert('❌ Payment Failed: ' + data.message);
+                    showAlert('alert-payment', 'error', '❌ ' + data.message);
+                }
+            } catch (err) {
+                console.error("Network/System error:", err);
+                alert('❌ Error: ' + err.message);
+                showAlert('alert-payment', 'error', '❌ System error. Please contact support if this persists.');
+            }
+            finally { btn.classList.remove('loading'); btn.disabled = false; }
+        });
+
+        function toggleCardFields() {
+            const m = document.getElementById('payment_method').value;
+            const isCard = ['credit_card', 'debit_card'].includes(m);
+            document.getElementById('cardFields').style.display = isCard ? 'block' : 'none';
+
+            // Toggle required attribute to avoid blocking form submission for non-card methods
+            document.getElementById('card_holder').required = isCard;
+            document.getElementById('card_number').required = isCard;
+            document.getElementById('card_expiry').required = isCard;
+            document.getElementById('card_cvv').required = isCard;
+        }
+
+        function formatCard(el) {
+            let v = el.value.replace(/\D/g, '').substring(0, 16);
+            el.value = v.replace(/(.{4})/g, '$1 ').trim();
+        }
+
+        function nextStep(n) {
+            if (n === 2) {
+                if (!document.getElementById('pay_policy_id').value) {
+                    alert('Please select a policy first.'); return;
+                }
+            } else if (n === 3) {
+                if (!document.getElementById('payment_method').value) {
+                    alert('Please select a payment method.'); return;
+                }
+            }
+
+            document.querySelectorAll('.wizard-step').forEach(s => s.style.display = 'none');
+            document.getElementById('payment-step-' + n).style.display = 'block';
+
+            document.querySelectorAll('.step-item').forEach(i => i.style.opacity = '0.5');
+            document.getElementById('step-' + n + '-label').style.opacity = '1';
+            document.getElementById('step-' + n + '-label').style.fontWeight = 'bold';
+
+            if (n === 2) {
+                // Clear any previous alerts when moving to step 2
+                const al = document.getElementById('alert-payment');
+                if (al) al.className = 'alert';
+            }
+
+            if (n === 3) updatePaymentSummary();
+        }
+
+        function updatePaymentSummary() {
+            const sel = document.getElementById('pay_policy_id');
+            const policyId = sel.value;
+            if (!policyId) return;
+
+            const s = allPolicies.find(p => p.id == policyId);
+            if (!s) return;
+
+            if (document.getElementById('summary-policy')) document.getElementById('summary-policy').textContent = s.contract_ref;
+            if (document.getElementById('summary-method')) document.getElementById('summary-method').textContent = document.getElementById('payment_method').value.replace('_', ' ');
+            if (document.getElementById('summary-amount')) document.getElementById('summary-amount').textContent = Number(s.calculated_premium).toLocaleString() + ' DZD';
+
+            // Check if ALL required docs are validated for THIS policy
+            const docs = window.currentDocs || [];
+            const policyDocs = docs.filter(d => d.policy_id == policyId);
+            const isValidated = (type) => policyDocs.some(d => d.doc_type === type && d.validation_status === 'validated');
+            const isFullyValidated = isValidated('id_card') && isValidated('driver_license') && isValidated('vehicle_registration') && isValidated('vehicle_photo');
+
+            if (isFullyValidated) {
+                document.getElementById('verification-warning').style.display = 'none';
+                document.getElementById('payBtn').classList.remove('btn-secondary');
+                document.getElementById('payBtn').classList.add('btn-success');
+                document.getElementById('payBtn').style.opacity = '1';
+            } else {
+                document.getElementById('verification-warning').style.display = 'block';
+                document.getElementById('payBtn').classList.remove('btn-success');
+                document.getElementById('payBtn').classList.add('btn-secondary');
+                document.getElementById('payBtn').style.opacity = '0.7';
+            }
+            document.getElementById('payBtn').style.display = 'block';
+        }
+
+        function switchTab(name, el) {
+            document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+            const target = document.getElementById('tab-' + name);
+            if (target) target.classList.add('active');
+
+            document.querySelectorAll('.sidebar-item').forEach(s => s.classList.remove('active'));
+            if (el) el.classList.add('active');
+
+
+            if (name === 'payment') nextStep(1); // Reset wizard when entering tab
+        }
+
+        function statusBadge(s) {
+            const map = { active: 'success', completed: 'success', validated: 'success', pending: 'pending', pending_payment: 'pending', expired: 'danger', cancelled: 'danger', failed: 'danger', rejected: 'danger', subscribed: 'info', basic: 'info', comprehensive: 'purple', all_risk: 'purple' };
+            return `<span class="badge badge-${map[s] || 'info'}">${s.replace('_', ' ')}</span>`;
+        }
+
+        async function logout() {
+            await fetch('../backend/auth/logout.php', { method: 'POST' });
+            window.location.href = '../login.html';
+        }
+
+        function showAlert(id, type, msg) {
+            const el = document.getElementById(id);
+            el.className = `alert alert-${type} show`;
+            el.textContent = msg;
+        }
+    </script>
+</body>
+
+</html>

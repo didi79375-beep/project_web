@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Get a Quote — InsureEase</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+    <style>
+        .quote-page {
+            padding-top: 100px;
+            /* Increased to ensure clearance from navbar */
+            min-height: 100vh;
+        }
+
+        .quote-container {
+            max-width: 760px;
+            margin: 0 auto;
+            padding: 48px 24px;
+        }
+
+        .form-step {
+            display: none;
+            animation: fadeInUp 0.4s ease;
+        }
+
+        .form-step.active {
+            display: block;
+        }
+
+        .step-nav {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 28px;
+            gap: 12px;
+        }
+    </style>
+</head>
+
+<body>
+    <nav class="navbar">
+        <div class="navbar-brand">🛡️ InsureEase</div>
+        <div class="navbar-nav">
+            <span id="userName" style="color:var(--text-secondary);font-size:0.875rem;"></span>
+            <a href="client/dashboard.html" class="btn btn-secondary btn-sm">Dashboard</a>
+            <button onclick="logout()" class="btn btn-sm"
+                style="background:rgba(239,68,68,0.2);color:#ff5f5f;border:1px solid rgba(239,68,68,0.3);">Logout</button>
+        </div>
+    </nav>
+
+    <div class="quote-page">
+        <div class="quote-container">
+            <div class="page-header">
+                <div>
+                    <h2>Request Insurance Quote</h2>
+                    <p class="text-muted">Fill in your details to get a personalized premium calculation</p>
+                </div>
+            </div>
+
+            <!-- Step progress -->
+            <div class="step-progress" id="stepProgress">
+                <div class="step-item active" id="si1">
+                    <div class="step-dot">1</div>
+                    <span class="step-label">Offer</span>
+                </div>
+                <div class="step-item" id="si2">
+                    <div class="step-dot">2</div>
+                    <span class="step-label">Vehicle</span>
+                </div>
+                <div class="step-item" id="si3">
+                    <div class="step-dot">3</div>
+                    <span class="step-label">Driver</span>
+                </div>
+                <div class="step-item" id="si4">
+                    <div class="step-dot">4</div>
+                    <span class="step-label">Documents</span>
+                </div>
+                <div class="step-item" id="si5">
+                    <div class="step-dot">5</div>
+                    <span class="step-label">Review</span>
+                </div>
+            </div>
+
+            <div id="alert" class="alert"></div>
+            <form id="quoteForm" novalidate>
+
+                <!-- Step 1: Offer selection -->
+                <div class="form-step active card" id="step1">
+                    <div class="card-header">Step 1 — Choose Coverage Plan</div>
+                    <div class="form-group">
+                        <label class="form-label">Insurance Offer</label>
+                        <select id="offer_id" class="form-control" required>
+                            <option value="">Loading offers...</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Coverage Type</label>
+                        <select id="coverage_type" class="form-control" required>
+                            <option value="">Select coverage type</option>
+                            <option value="basic">🟢 Basic — Third-party liability (×1.0)</option>
+                            <option value="comprehensive">🔵 Comprehensive — Collision + theft + fire (×1.4)</option>
+                            <option value="all_risk">🟣 All-Risk Elite — Maximum protection (×1.8)</option>
+                        </select>
+                    </div>
+                    <div class="step-nav">
+                        <div></div>
+                        <button type="button" class="btn btn-primary" onclick="nextStep(1)">Next: Vehicle Info
+                            →</button>
+                    </div>
+                </div>
+
+                <!-- Step 2: Vehicle info -->
+                <div class="form-step card" id="step2">
+                    <div class="card-header">Step 2 — Vehicle Information</div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Make / Brand</label>
+                            <input type="text" id="vehicle_make" class="form-control" placeholder="Toyota, BMW..."
+                                required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Model</label>
+                            <input type="text" id="vehicle_model" class="form-control" placeholder="Corolla, 320i..."
+                                required>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Year</label>
+                            <input type="number" id="vehicle_year" class="form-control" placeholder="2018" min="1980"
+                                max="2026" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Market Value (DZD)</label>
+                            <input type="number" id="vehicle_value" class="form-control" placeholder="2000000"
+                                min="100000" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">VIN / Chassis Number <span
+                                style="color:var(--text-muted)">(Optional)</span></label>
+                        <input type="text" id="vehicle_vin" class="form-control" placeholder="1HGCM82633A123456">
+                    </div>
+                    <div class="step-nav">
+                        <button type="button" class="btn btn-secondary" onclick="prevStep(2)">← Back</button>
+                        <button type="button" class="btn btn-primary" onclick="nextStep(2)">Next: Driver Info →</button>
+                    </div>
+                </div>
+
+                <!-- Step 3: Driver info -->
+                <div class="form-step card" id="step3">
+                    <div class="card-header">Step 3 — Driver Information</div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Date of Birth</label>
+                            <input type="date" id="driver_dob" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Years of Experience</label>
+                            <input type="number" id="driver_experience" class="form-control" placeholder="5" min="0"
+                                max="60" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Driver License Number</label>
+                        <input type="text" id="driver_license" class="form-control" placeholder="DZ-123456789" required>
+                    </div>
+                    <div class="step-nav">
+                        <button type="button" class="btn btn-secondary" onclick="prevStep(3)">← Back</button>
+                        <button type="button" class="btn btn-primary" onclick="nextStep(3)">Next: Documents →</button>
+                    </div>
+                </div>
+
+                <!-- Step 4: Documents upload -->
+                <div class="form-step card" id="step4">
+                    <div class="card-header">Step 4 — Upload Documents</div>
+                    <p class="text-sm text-muted" style="margin-bottom:16px;">Please upload the following documents to
+                        validate your request. (PDF, JPG, PNG — max 5MB each)</p>
+
+                    <div class="form-group">
+                        <label class="form-label">National ID Card</label>
+                        <input type="file" id="doc_id_card" class="form-control" accept=".pdf,.jpg,.jpeg,.png,.webp"
+                            required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Driver License</label>
+                        <input type="file" id="doc_driver_license" class="form-control"
+                            accept=".pdf,.jpg,.jpeg,.png,.webp" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Vehicle Registration (Carte Grise)</label>
+                        <input type="file" id="doc_vehicle_reg" class="form-control" accept=".pdf,.jpg,.jpeg,.png,.webp"
+                            required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Vehicle Photo</label>
+                        <p class="text-xs text-muted" style="margin-bottom:8px;">⚠️ Must be a recent photo of the
+                            vehicle being insured.</p>
+                        <input type="file" id="doc_vehicle_photo" class="form-control" accept="image/*" required>
+                    </div>
+
+                    <div class="step-nav">
+                        <button type="button" class="btn btn-secondary" onclick="prevStep(4)">← Back</button>
+                        <button type="button" class="btn btn-primary" onclick="nextStep(4)">Next: Review Premium
+                            →</button>
+                    </div>
+                </div>
+
+                <!-- Step 5: Review & premium -->
+                <div class="form-step" id="step5">
+                    <div class="card" style="margin-bottom:20px;">
+                        <div class="card-header">Step 5 — Review & Confirm</div>
+                        <div id="reviewSummary" style="font-size:0.875rem;color:var(--text-secondary);line-height:2;">
+                        </div>
+                    </div>
+                    <div class="premium-box" id="premiumBox">
+                        <p class="premium-label">Estimated Annual Premium</p>
+                        <div class="premium-amount" id="premiumDisplay">0 DZD</div>
+                        <div class="premium-breakdown" id="premiumBreakdown"></div>
+                    </div>
+                    <div class="step-nav">
+                        <button type="button" class="btn btn-secondary" onclick="prevStep(5)">← Back</button>
+                        <button type="button" class="btn btn-success btn-lg" id="submitBtn" onclick="submitQuote()">✅
+                            Submit Quote Request</button>
+                    </div>
+                </div>
+
+            </form>
+        </div>
+    </div>
+
+    <script>
+        let currentStep = 1;
+        let offers = [];
+        let calculatedData = null;
+
+        // Auth guard
+        (async () => {
+            const res = await fetch('backend/auth/check_session.php');
+            const data = await res.json();
+            if (!data.success || data.data.role !== 'client') {
+                window.location.href = 'login.html';
+                return;
+            }
+            document.getElementById('userName').textContent = '👤 ' + data.data.name;
+        })();
+
+        // Load offers
+        (async () => {
+            try {
+                const res = await fetch('backend/quote/get_offers.php');
+                const data = await res.json();
+                if (data.success) {
+                    offers = data.data.offers;
+                    const sel = document.getElementById('offer_id');
+                    let html = '<option value="">Select an offer</option>';
+                    if (offers.length === 0) {
+                        sel.innerHTML = '<option value="">No offers available currently</option>';
+                        return;
+                    }
+                    offers.forEach(o => {
+                        html += `<option value="${o.id}">${o.name} — ${Number(o.base_price).toLocaleString()} DZD (${o.coverage_type})</option>`;
+                    });
+                    sel.innerHTML = html;
+
+                    sel.addEventListener('change', function () {
+                        const offer = offers.find(o => o.id == this.value);
+                        if (offer) {
+                            document.getElementById('coverage_type').value = offer.coverage_type;
+                            console.log("Selected offer coverage:", offer.coverage_type);
+                        } else {
+                            document.getElementById('coverage_type').value = "";
+                        }
+                    });
+                } else {
+                    showAlert('error', 'Error loading offers.');
+                }
+            } catch (err) {
+                console.error("Fetch offers error:", err);
+                showAlert('error', 'Network error. Offers could not be loaded.');
+            }
+        })();
+
+        function setStep(n) {
+            document.querySelectorAll('.form-step').forEach(el => el.classList.remove('active'));
+            document.getElementById('step' + n).classList.add('active');
+            for (let i = 1; i <= 5; i++) {
+                const si = document.getElementById('si' + i);
+                si.classList.remove('active', 'done');
+                if (i < n) si.classList.add('done');
+                else if (i === n) si.classList.add('active');
+            }
+            currentStep = n;
+        }
+
+        function nextStep(from) {
+            if (from === 1) {
+                if (!document.getElementById('offer_id').value) { showAlert('error', 'Please select an offer.'); return; }
+                if (!document.getElementById('coverage_type').value) { showAlert('error', 'Please select a coverage type.'); return; }
+            }
+            if (from === 2) {
+                const make = document.getElementById('vehicle_make').value.trim();
+                const model = document.getElementById('vehicle_model').value.trim();
+                const year = parseInt(document.getElementById('vehicle_year').value);
+                const value = parseFloat(document.getElementById('vehicle_value').value);
+                if (!make || !model || !year || !value) { showAlert('error', 'Please fill in all vehicle fields.'); return; }
+                if (year < 1980 || year > 2026) { showAlert('error', 'Enter a valid vehicle year.'); return; }
+            }
+            if (from === 3) {
+                const dob = document.getElementById('driver_dob').value;
+                if (!dob) { showAlert('error', 'Date of birth is required.'); return; }
+
+                const birthDate = new Date(dob);
+                const today = new Date();
+                let age = today.getFullYear() - birthDate.getFullYear();
+                const m = today.getMonth() - birthDate.getMonth();
+                if (m < 0 || (m === 0 && today.getDate() < birthDate.getDate())) {
+                    age--;
+                }
+
+                const exp = parseInt(document.getElementById('driver_experience').value);
+                const lic = document.getElementById('driver_license').value.trim();
+
+                if (age < 18 || age > 80) { showAlert('error', 'Driver must be between 18 and 80 years old.'); return; }
+                if (!lic) { showAlert('error', 'Driver license number is required.'); return; }
+            }
+            if (from === 4) {
+                if (!document.getElementById('doc_id_card').files[0]) { showAlert('error', 'Please upload ID Card.'); return; }
+                if (!document.getElementById('doc_driver_license').files[0]) { showAlert('error', 'Please upload Driver License.'); return; }
+                if (!document.getElementById('doc_vehicle_reg').files[0]) { showAlert('error', 'Please upload Vehicle Registration.'); return; }
+                if (!document.getElementById('doc_vehicle_photo').files[0]) { showAlert('error', 'Please upload a Vehicle Photo.'); return; }
+                previewPremium();
+                return;
+            }
+            clearAlert();
+            setStep(from + 1);
+        }
+
+        function prevStep(from) { clearAlert(); setStep(from - 1); }
+
+        function previewPremium() {
+            const dob = document.getElementById('driver_dob').value;
+            if (!dob) { showAlert('error', 'Date of birth is required.'); return; }
+
+            const birthDate = new Date(dob);
+            const today = new Date();
+            let age = today.getFullYear() - birthDate.getFullYear();
+            const m = today.getMonth() - birthDate.getMonth();
+            if (m < 0 || (m === 0 && today.getDate() < birthDate.getDate())) {
+                age--;
+            }
+
+            const exp = parseInt(document.getElementById('driver_experience').value);
+            const lic = document.getElementById('driver_license').value.trim();
+
+            if (age < 18 || age > 80) { showAlert('error', 'Driver must be between 18 and 80 years old.'); return; }
+            if (!lic) { showAlert('error', 'Driver license number is required.'); return; }
+
+            // Local premium calculation (mirrors backend formula)
+            const offerId = document.getElementById('offer_id').value;
+            const offer = offers.find(o => o.id == offerId);
+            const coverageType = document.getElementById('coverage_type').value;
+            const vehicleYear = parseInt(document.getElementById('vehicle_year').value);
+            const vehicleValue = parseFloat(document.getElementById('vehicle_value').value);
+
+            const basePrice = parseFloat(offer.base_price);
+            const vehicleAge = new Date().getFullYear() - vehicleYear;
+            const ageFactor = age < 25 ? 1.30 : age <= 60 ? 1.00 : 1.15;
+            const yearFactor = vehicleAge > 15 ? 1.25 : vehicleAge > 5 ? 1.10 : 1.00;
+            const valueFactor = Math.max(0.5, Math.min(5.0, vehicleValue / 100000));
+            const covMult = { basic: 1.00, comprehensive: 1.40, all_risk: 1.80 }[coverageType];
+            const expDiscount = exp >= 10 ? 0.95 : 1.00;
+            const premium = Math.round(basePrice * ageFactor * yearFactor * valueFactor * covMult * expDiscount);
+
+            // Display premium
+            document.getElementById('premiumDisplay').textContent = premium.toLocaleString() + ' DZD';
+            document.getElementById('premiumBreakdown').innerHTML = `
+        <div class="breakdown-row"><span>Base Price</span><span>${basePrice.toLocaleString()} DZD</span></div>
+        <div class="breakdown-row"><span>Driver Age Factor</span><span>×${ageFactor}</span></div>
+        <div class="breakdown-row"><span>Vehicle Age Factor</span><span>×${yearFactor}</span></div>
+        <div class="breakdown-row"><span>Vehicle Value Factor</span><span>×${valueFactor.toFixed(2)}</span></div>
+        <div class="breakdown-row"><span>Coverage Multiplier</span><span>×${covMult}</span></div>
+        <div class="breakdown-row"><span>Experience Discount</span><span>×${expDiscount}</span></div>
+        <div class="breakdown-row"><span><strong>Total Annual Premium</strong></span><span><strong>${premium.toLocaleString()} DZD</strong></span></div>
+    `;
+
+            // Review summary
+            document.getElementById('reviewSummary').innerHTML = `
+        <b>Offer:</b> ${offer.name}<br>
+        <b>Coverage:</b> ${coverageType}<br>
+        <b>Vehicle:</b> ${document.getElementById('vehicle_make').value} ${document.getElementById('vehicle_model').value} (${vehicleYear})<br>
+        <b>Value:</b> ${vehicleValue.toLocaleString()} DZD<br>
+        <b>Driver Age:</b> ${age} (DOB: ${dob}) | <b>Experience:</b> ${exp} years<br>
+        <b>License:</b> ${lic}
+    `;
+
+            clearAlert();
+            setStep(5);
+        }
+
+        async function submitQuote() {
+            const btn = document.getElementById('submitBtn');
+            btn.classList.add('loading'); btn.disabled = true;
+
+            try {
+                // 1. Upload Documents
+                const docFields = [
+                    { id: 'doc_id_card', type: 'id_card' },
+                    { id: 'doc_driver_license', type: 'driver_license' },
+                    { id: 'doc_vehicle_reg', type: 'vehicle_registration' },
+                    { id: 'doc_vehicle_photo', type: 'vehicle_photo' }
+                ];
+
+                const uploadedDocs = [];
+                for (const field of docFields) {
+                    const fileInput = document.getElementById(field.id);
+                    if (fileInput.files[0]) {
+                        const fd = new FormData();
+                        fd.append('doc_type', field.type);
+                        fd.append('document', fileInput.files[0]);
+                        // subscription_id is null for now as we don't have it yet
+
+                        const res = await fetch('backend/upload/upload_document.php', {
+                            method: 'POST',
+                            body: fd
+                        });
+                        const data = await res.json();
+                        if (!data.success) {
+                            throw new Error(`Failed to upload ${field.type.replace('_', ' ')}: ${data.message}`);
+                        }
+                        uploadedDocs.push(data.data.document_id);
+                    }
+                }
+
+                // 2. Submit Quote
+                const dobInput = document.getElementById('driver_dob').value;
+                const birthDateObj = new Date(dobInput);
+                const todayObj = new Date();
+                let ageVal = todayObj.getFullYear() - birthDateObj.getFullYear();
+                const mMonth = todayObj.getMonth() - birthDateObj.getMonth();
+                if (mMonth < 0 || (mMonth === 0 && todayObj.getDate() < birthDateObj.getDate())) {
+                    ageVal--;
+                }
+
+                const payload = {
+                    offer_id: parseInt(document.getElementById('offer_id').value),
+                    coverage_type: document.getElementById('coverage_type').value,
+                    vehicle_make: document.getElementById('vehicle_make').value.trim(),
+                    vehicle_model: document.getElementById('vehicle_model').value.trim(),
+                    vehicle_year: parseInt(document.getElementById('vehicle_year').value),
+                    vehicle_value: parseFloat(document.getElementById('vehicle_value').value),
+                    vehicle_vin: document.getElementById('vehicle_vin').value.trim(),
+                    driver_age: ageVal,
+                    driver_license: document.getElementById('driver_license').value.trim(),
+                    driver_experience: parseInt(document.getElementById('driver_experience').value),
+                };
+
+                const res = await fetch('backend/quote/create_quote.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const qData = await res.json();
+
+                if (qData.success) {
+                    // 3. Auto-create Policy
+                    const subRes = await fetch('backend/payment/create_policy.php', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            quote_id: qData.data.quote_id,
+                            document_ids: uploadedDocs
+                        })
+                    });
+                    const sData = await subRes.json();
+
+                    if (sData.success) {
+                        showAlert('success', `✅ Quote & Policy created! Redirecting to dashboard...`);
+                        setTimeout(() => window.location.href = `client/dashboard.html`, 2500);
+                    } else {
+                        showAlert('success', `✅ Quote created! Please visit the dashboard to upload documents and complete policy creation.`);
+                        setTimeout(() => window.location.href = 'client/dashboard.html', 3000);
+                    }
+                } else {
+                    showAlert('error', '❌ ' + qData.message);
+                }
+            } catch (err) {
+                showAlert('error', '❌ ' + err.message);
+            } finally {
+                btn.classList.remove('loading'); btn.disabled = false;
+            }
+        }
+
+        async function logout() {
+            await fetch('backend/auth/logout.php', { method: 'POST' });
+            window.location.href = 'login.html';
+        }
+
+        function showAlert(type, msg) {
+            const el = document.getElementById('alert');
+            el.className = `alert alert-${type} show`;
+            el.textContent = msg;
+            el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+        function clearAlert() { document.getElementById('alert').className = 'alert'; }
+    </script>
+</body>
+
+</html>
